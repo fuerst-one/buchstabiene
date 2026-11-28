@@ -1,0 +1,60 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { NextAuthConfig } from "next-auth";
+import type { CredentialsConfig } from "next-auth/providers/credentials";
+import { InvalidCredentialsError, UserNotFoundError } from "@/lib/errors";
+
+const { checkCredentials, configure } = vi.hoisted(() => ({
+  checkCredentials: vi.fn(),
+  configure: vi.fn<(config: NextAuthConfig) => object>(() => ({})),
+}));
+vi.mock("next-auth", () => ({ default: configure }));
+vi.mock("@/server/api/checkCredentials", () => ({ checkCredentials }));
+vi.mock("@/server/db/db", () => ({ db: {} }));
+vi.mock("@auth/drizzle-adapter", () => ({ DrizzleAdapter: () => ({}) }));
+
+await import("./auth");
+const config = configure.mock.calls[0][0] as NextAuthConfig;
+const provider = config.providers[0] as unknown as {
+  options: CredentialsConfig;
+};
+const authorize = (email = "player@example.com", password = "test-password") =>
+  provider.options.authorize(
+    { email, password },
+    new Request("https://example.com"),
+  );
+
+describe("credential verification", () => {
+  beforeEach(() => {
+    checkCredentials.mockReset();
+  });
+
+  it("does not turn a database outage into incorrect credentials", async () => {
+    const failure = new Error("database unavailable");
+    checkCredentials.mockRejectedValue(failure);
+    await expect(authorize()).rejects.toBe(failure);
+  });
+
+  it.each([new UserNotFoundError(), new InvalidCredentialsError()])(
+    "rejects invalid credentials without revealing which field was wrong",
+    async (error) => {
+      checkCredentials.mockRejectedValue(error);
+      await expect(authorize()).resolves.toBeNull();
+    },
+  );
+
+  it("rejects malformed input before querying users", async () => {
+    await expect(authorize("invalid", "short")).resolves.toBeNull();
+    expect(checkCredentials).not.toHaveBeenCalled();
+  });
+
+  it("returns the authenticated user for valid credentials", async () => {
+    const user = {
+      id: "player-1",
+      email: "player@example.com",
+      name: "Player",
+    };
+    checkCredentials.mockResolvedValue(user);
+    await expect(authorize()).resolves.toEqual(user);
+  });
+});

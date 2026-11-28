@@ -5,6 +5,8 @@ import Credentials from "next-auth/providers/credentials";
 import { signInSchema } from "@/zod/auth";
 import { accounts, users } from "@/server/db/schema";
 import { checkCredentials } from "@/server/api/checkCredentials";
+import { InvalidCredentialsError, UserNotFoundError } from "@/lib/errors";
+import { ZodError } from "zod";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: DrizzleAdapter(db, {
@@ -15,7 +17,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Credentials({
       credentials: {
-        username: {},
+        email: {},
         password: {},
       },
       authorize: async (credentials) => {
@@ -25,8 +27,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           const user = await checkCredentials(email, password);
           return user;
         } catch (error) {
-          console.error(error);
-          return null;
+          if (
+            error instanceof ZodError ||
+            error instanceof UserNotFoundError ||
+            error instanceof InvalidCredentialsError
+          ) {
+            return null;
+          }
+          throw error;
         }
       },
     }),
