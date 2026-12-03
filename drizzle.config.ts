@@ -6,8 +6,8 @@ export default defineConfig({
   schema: "./src/server/db/schema.ts",
   out: DB_MIGRATIONS.folder,
   dialect: "postgresql",
-  // The database is shared with other apps (e.g. NocoDB tables in public), so
-  // drizzle-kit must not treat their tables as removable drift.
+  // Keeps drizzle-kit from treating any table it doesn't manage (e.g. one added
+  // by hand or by a tool) as drift it should drop.
   tablesFilter: [
     "users",
     "account",
