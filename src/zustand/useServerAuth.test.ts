@@ -5,9 +5,8 @@ import { UnauthorizedError } from "@/lib/errors";
 const { getSessionData } = vi.hoisted(() => ({ getSessionData: vi.fn() }));
 vi.mock("@/server/api/session", () => ({ getSessionData }));
 
-const { serverAdminGuard, getServerSessionUser } = await import(
-  "./useServerAuth"
-);
+const { serverAdminGuard, getServerSessionUser } =
+  await import("./useServerAuth");
 
 const admin = { id: "u1", email: "admin@example.com", isAdmin: true };
 

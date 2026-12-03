@@ -29,9 +29,8 @@ vi.mock("@/zustand/useServerAuth", () => ({
   serverSessionGuard: async () => ({ user: { id: "player-1" } }),
 }));
 
-const { userRevealSolutions, userDismissAmendments } = await import(
-  "./savedGames"
-);
+const { userRevealSolutions, userDismissAmendments } =
+  await import("./savedGames");
 
 describe("saved game flags", () => {
   beforeEach(() => rows.clear());

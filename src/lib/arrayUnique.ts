@@ -14,8 +14,8 @@ export const arrayUnique = <T>(
   const uniqueKeys = [
     ...new Set(array.map((item) => getStringValue(item, accessor))).values(),
   ];
-  return uniqueKeys.map(
-    (key) => array.find((item) => getStringValue(item, accessor) === key)!,
+  return uniqueKeys.map((key) =>
+    array.find((item) => getStringValue(item, accessor) === key)!,
   );
 };
 
