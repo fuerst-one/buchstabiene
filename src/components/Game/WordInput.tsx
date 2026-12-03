@@ -76,20 +76,6 @@ export const WordInput = ({
     setOtherLetters((prev) => arrayShuffle(prev));
   }, []);
 
-  const LetterButton = useCallback(
-    ({ letter, className }: { letter: string; className?: string }) => {
-      return (
-        <HexagonButton
-          className={className}
-          onPointerDown={() => addSelectedLetter(letter)}
-        >
-          {letter}
-        </HexagonButton>
-      );
-    },
-    [addSelectedLetter],
-  );
-
   return (
     <div className="mt-6 flex flex-col gap-8">
       <div className="relative mx-auto w-64 max-w-full">
@@ -122,20 +108,21 @@ export const WordInput = ({
       </div>
       <div className="flex flex-nowrap items-center justify-center">
         <div className="mx-[-8px] flex flex-col items-center justify-center gap-[8px]">
-          <LetterButton letter={otherLetters[0]} />
-          <LetterButton letter={otherLetters[1]} />
+          <LetterButton letter={otherLetters[0]} onSelect={addSelectedLetter} />
+          <LetterButton letter={otherLetters[1]} onSelect={addSelectedLetter} />
         </div>
         <div className="mx-[-8px] flex flex-col items-center justify-center gap-[8px]">
-          <LetterButton letter={otherLetters[2]} />
+          <LetterButton letter={otherLetters[2]} onSelect={addSelectedLetter} />
           <LetterButton
             letter={mainLetter}
+            onSelect={addSelectedLetter}
             className="bg-yellow-400 text-black"
           />
-          <LetterButton letter={otherLetters[3]} />
+          <LetterButton letter={otherLetters[3]} onSelect={addSelectedLetter} />
         </div>
         <div className="mx-[-8px] flex flex-col items-center justify-center gap-[8px]">
-          <LetterButton letter={otherLetters[4]} />
-          <LetterButton letter={otherLetters[5]} />
+          <LetterButton letter={otherLetters[4]} onSelect={addSelectedLetter} />
+          <LetterButton letter={otherLetters[5]} onSelect={addSelectedLetter} />
         </div>
       </div>
       <div className="flex items-center justify-center gap-3">
@@ -197,3 +184,17 @@ const RoundButton = (props: ComponentProps<"button">) => {
     />
   );
 };
+
+const LetterButton = ({
+  letter,
+  className,
+  onSelect,
+}: {
+  letter: string;
+  className?: string;
+  onSelect: (letter: string) => void;
+}) => (
+  <HexagonButton className={className} onPointerDown={() => onSelect(letter)}>
+    {letter}
+  </HexagonButton>
+);

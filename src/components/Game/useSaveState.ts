@@ -103,6 +103,7 @@ export const useSaveState = ({
     if (isServerSaveState) {
       return;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading localStorage during render would break hydration
     setGameState(getLocalStorageSaveState(date) ?? getEmptySaveState(date));
   }, [date, isServerSaveState]);
 
