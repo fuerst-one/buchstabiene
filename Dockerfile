@@ -5,10 +5,6 @@ RUN corepack enable && corepack prepare pnpm@10.10.0 --activate
 WORKDIR /app
 
 FROM base AS deps
-# Toolchain for bcrypt in case no prebuilt binary matches the platform
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3 make g++ \
-  && rm -rf /var/lib/apt/lists/*
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
