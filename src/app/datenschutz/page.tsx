@@ -48,22 +48,20 @@ export default function Datenschutz() {
       <section>
         <h2>Hosting und Zugriffsdaten</h2>
         <p>
-          Die Website wird von Vercel Inc., 440 N Barranca Ave #4133, Covina, CA
-          91723, USA, ausgeliefert. Beim Aufruf verarbeitet Vercel technisch
-          notwendige Zugriffsdaten: IP-Adresse, aufgerufene URL, Zeitpunkt,
-          Browser- und Betriebssystemangaben sowie gegebenenfalls die
-          verweisende URL. Diese Daten dienen der Auslieferung, Sicherheit und
-          Fehleranalyse. Rechtsgrundlage ist unser berechtigtes Interesse an
-          einem sicheren und zuverlässigen Betrieb (Art. 6 Abs. 1 lit. f DSGVO).
-          Mit Vercel besteht ein Vertrag zur Auftragsverarbeitung;
-          Übermittlungen in die USA stützen sich auf das EU-US Data Privacy
-          Framework sowie EU-Standardvertragsklauseln.
+          Website und Datenbank mit Spielkonten und Spielständen laufen auf
+          unserem eigenen Server bei der Hetzner Online GmbH, Industriestr. 25,
+          91710 Gunzenhausen, in deren Rechenzentrum in Nürnberg, Deutschland.
+          Mit Hetzner besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28
+          DSGVO. Eine Übermittlung in Länder außerhalb der EU findet nicht
+          statt.
         </p>
         <p>
-          Die Datenbank mit Spielkonten und Spielständen liegt auf unserem
-          Server bei der Hetzner Online GmbH in Nürnberg, Deutschland. Mit
-          Hetzner besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28
-          DSGVO.
+          Beim Aufruf verarbeitet unser Server technisch notwendige
+          Zugriffsdaten: IP-Adresse, aufgerufene URL, Zeitpunkt, Browser- und
+          Betriebssystemangaben sowie gegebenenfalls die verweisende URL. Diese
+          Daten dienen der Auslieferung, Sicherheit und Fehleranalyse.
+          Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren und
+          zuverlässigen Betrieb (Art. 6 Abs. 1 lit. f DSGVO).
         </p>
       </section>
 
