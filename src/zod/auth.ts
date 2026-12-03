@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const emailSchema = z
   .string({ required_error: "E-Mail ist erforderlich" })
+  .trim()
+  .toLowerCase()
   .min(1, "E-Mail ist erforderlich")
   .email("Ungültige E-Mail-Adresse");
 
@@ -14,9 +16,9 @@ export const usernameSchema = z
   );
 
 export const passwordSchema = z
-  .string({ required_error: "Password is required" })
+  .string({ required_error: "Passwort ist erforderlich" })
   .min(1, "Passwort ist erforderlich")
-  .min(8, "Passwort muss länger als 8 Zeichen sein");
+  .min(8, "Passwort muss mindestens 8 Zeichen lang sein");
 
 export const signInSchema = z.object({
   email: emailSchema,
@@ -29,5 +31,3 @@ export const signUpSchema = z.object({
   password: passwordSchema,
   passwordRepeat: passwordSchema,
 });
-
-export type SignupFormValues = z.infer<typeof signUpSchema>;

@@ -48,6 +48,14 @@ describe("credential verification", () => {
     expect(checkCredentials).not.toHaveBeenCalled();
   });
 
+  it("matches email addresses regardless of letter case and surrounding spaces", async () => {
+    await authorize(" Player@Example.COM ");
+    expect(checkCredentials).toHaveBeenCalledWith(
+      "player@example.com",
+      "test-password",
+    );
+  });
+
   it("returns the authenticated user for valid credentials", async () => {
     const user = {
       id: "player-1",

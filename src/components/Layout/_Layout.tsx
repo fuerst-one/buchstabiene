@@ -12,8 +12,8 @@ export const _Layout = async ({ children }: { children: ReactNode }) => {
       <div className="flex h-12 items-center justify-between border-b border-white/10 px-4 py-2">
         <Link href="/" className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.png" alt="BuchstaBiene" width={32} height={32} />
-          <h1 className="text-2xl font-bold">BuchstaBiene</h1>
+          <img src="/icon.png" alt="" width={32} height={32} />
+          <span className="text-2xl font-bold">BuchstaBiene</span>
         </Link>
         <div className="flex items-center gap-2">
           {user ? (
@@ -51,23 +51,29 @@ export const _Layout = async ({ children }: { children: ReactNode }) => {
           </Link>
         </div>
       )}
-      <div className="container mx-auto flex h-full max-w-screen-sm flex-col items-center justify-center py-6 md:py-12">
+      <main className="container mx-auto flex h-full max-w-screen-sm flex-col items-center justify-center py-6 md:py-12">
         {children}
-      </div>
-      <div className="flex items-center justify-center border-t border-white/10 px-4 py-4">
-        <div className="text-center text-white/40">
+      </main>
+      <footer className="flex items-center justify-center border-t border-white/10 px-4 py-4">
+        <div className="text-center text-white/60 [&_a]:inline-block [&_a]:py-1 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-white">
+          <nav
+            aria-label="Weitere Seiten"
+            className="mb-2 flex flex-wrap justify-center gap-x-4 text-sm"
+          >
+            <Link href="/spielanleitung">Spielanleitung</Link>
+            <Link href="/ueber">Über BuchstaBiene</Link>
+          </nav>
           <div className="mb-2 text-sm">
-            &copy; fuerst.one {new Date().getFullYear()}
+            &copy; {new Date().getFullYear()} Ein Projekt von{" "}
+            <a href="https://fuerst.one/de">fuerst.one</a>
           </div>
           <div className="text-xs">
-            <Link href="https://portfolio.fuerst.one/impressum">Impressum</Link>
+            <a href="https://fuerst.one/de/impressum">Impressum</a>
             {" - "}
-            <Link href="https://portfolio.fuerst.one/datenschutz">
-              Datenschutz
-            </Link>
+            <Link href="/datenschutz">Datenschutz</Link>
           </div>
         </div>
-      </div>
+      </footer>
     </div>
   );
 };

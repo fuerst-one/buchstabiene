@@ -21,7 +21,7 @@ export default async function LoginPage() {
         <CardHeader>
           <CardTitle>Login</CardTitle>
           <CardDescription>
-            Loggen Sie sich mit Ihren Anmeldedaten ein.
+            Melde dich mit deinen Zugangsdaten an.
           </CardDescription>
         </CardHeader>
         <LoginForm />

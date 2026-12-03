@@ -3,51 +3,54 @@ import { signOut } from "@/auth";
 import { db } from "@/server/db/db";
 import { users } from "@/server/db/schema";
 import bcrypt from "bcrypt";
-import { SignupFormValues } from "@/zod/auth";
+import { signUpSchema } from "@/zod/auth";
+import { formDataToObject } from "@/lib/formDataToObject";
 import { redirect } from "next/navigation";
-import { useServerAuth } from "@/zustand/useServerAuth";
+import { eq, or, sql } from "drizzle-orm";
 
-export const signUp = async ({
-  email,
-  username,
-  password,
-  passwordRepeat,
-}: SignupFormValues) => {
+const POSTGRES_UNIQUE_VIOLATION = "23505";
+
+export const signUp = async (
+  _previousError: string | undefined,
+  formData: FormData,
+): Promise<string | undefined> => {
+  const parsed = signUpSchema.safeParse(formDataToObject(formData));
+  if (!parsed.success) {
+    return parsed.error.issues[0].message;
+  }
+  const { email, username, password, passwordRepeat } = parsed.data;
+
   if (password !== passwordRepeat) {
-    throw new Error("Passwords do not match.");
+    return "Die Passwörter stimmen nicht überein.";
   }
 
-  // Check if the user already exists
-  const existingEmails = await db.query.users.findMany({
-    where: (users, { eq }) => eq(users.email, email),
+  const existingUser = await db.query.users.findFirst({
+    where: or(eq(sql`lower(${users.email})`, email), eq(users.name, username)),
   });
-
-  if (existingEmails.length > 0) {
-    throw new Error("E-Mail already exists.");
+  if (existingUser?.email.toLowerCase() === email) {
+    return "Diese E-Mail-Adresse ist bereits registriert.";
+  }
+  if (existingUser) {
+    return "Dieser Benutzername ist bereits vergeben.";
   }
 
-  const existingNames = await db.query.users.findMany({
-    where: (users, { eq }) => eq(users.name, username),
-  });
-
-  if (existingNames.length > 0) {
-    throw new Error("Username already exists.");
+  try {
+    await db.insert(users).values({
+      email,
+      name: username,
+      password: await hashPassword(password),
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === POSTGRES_UNIQUE_VIOLATION) {
+      return "E-Mail-Adresse oder Benutzername ist bereits vergeben.";
+    }
+    throw error;
   }
-
-  // Hash the password using a secure hashing algorithm
-  const hashedPassword = await hashPassword(password);
-
-  await db.insert(users).values({
-    email,
-    name: username,
-    password: hashedPassword,
-  });
 
   redirect("/login");
 };
 
 export const logOut = async () => {
-  await useServerAuth.getState().endSession();
   return await signOut({ redirect: true, redirectTo: "/login" });
 };
 

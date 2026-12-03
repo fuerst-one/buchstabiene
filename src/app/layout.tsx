@@ -17,7 +17,8 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://buchstabiene.fuerst.one"),
-  title: "BuchstaBiene",
+  title: { default: "BuchstaBiene", template: "%s | BuchstaBiene" },
+  openGraph: { siteName: "BuchstaBiene", locale: "de_DE", type: "website" },
   description:
     "Finde alle Wörter, die du aus den Buchstaben zusammen setzen kannst.",
 };

@@ -6,7 +6,7 @@ import {
   userRevealSolutions,
   userDismissAmendments,
 } from "@/server/api/savedGames";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export type SaveState = {
   date?: string;
@@ -33,19 +33,44 @@ const isAmendmentsDismissed = (
   );
 };
 
-export const SAVE_STATE_LOCAL_STORAGE_KEY = "spelling-bee-save-state";
+const LEGACY_SAVE_STATE_LOCAL_STORAGE_KEY = "spelling-bee-save-state";
+const getSaveStateLocalStorageKey = (date: string) =>
+  `${LEGACY_SAVE_STATE_LOCAL_STORAGE_KEY}:${date}`;
 
-export const getLocalStorageSaveState = () => {
-  const savedStateContent = localStorage?.getItem(SAVE_STATE_LOCAL_STORAGE_KEY);
-  if (!savedStateContent) {
-    return;
+const readLocalStorageSaveState = (key: string) => {
+  const savedStateContent = localStorage.getItem(key);
+  return savedStateContent
+    ? (JSON.parse(savedStateContent) as SaveState)
+    : null;
+};
+
+const getLocalStorageSaveState = (date: string) => {
+  const saveState = readLocalStorageSaveState(
+    getSaveStateLocalStorageKey(date),
+  );
+  if (saveState) {
+    return saveState;
   }
-  return JSON.parse(savedStateContent) as SaveState;
+  const legacySaveState = readLocalStorageSaveState(
+    LEGACY_SAVE_STATE_LOCAL_STORAGE_KEY,
+  );
+  return legacySaveState?.date === date ? legacySaveState : null;
 };
 
-export const setLocalStorageSaveState = (saveState: SaveState) => {
-  localStorage.setItem(SAVE_STATE_LOCAL_STORAGE_KEY, JSON.stringify(saveState));
+const setLocalStorageSaveState = (saveState: SaveState & { date: string }) => {
+  localStorage.setItem(
+    getSaveStateLocalStorageKey(saveState.date),
+    JSON.stringify(saveState),
+  );
 };
+
+const getEmptySaveState = (date: string): SaveState => ({
+  date,
+  foundWords: [],
+  solutionsRevealedAt: null,
+  amendmentsDismissed: true,
+  amendmentsDismissedAt: null,
+});
 
 export const useSaveState = ({
   date,
@@ -58,8 +83,9 @@ export const useSaveState = ({
   savedGame: SavedGame | null;
   amendments?: AmendmentEffect[];
 }) => {
+  const isServerSaveState = isLoggedIn && savedGame !== null;
   const [gameState, setGameState] = useState<SaveState>(() => {
-    if (isLoggedIn && savedGame) {
+    if (isServerSaveState) {
       return {
         ...savedGame,
         amendmentsDismissed: isAmendmentsDismissed(
@@ -68,25 +94,24 @@ export const useSaveState = ({
         ),
       };
     }
-    const localStorageSaveState = getLocalStorageSaveState();
-    if (localStorageSaveState?.date === date) {
-      return localStorageSaveState;
-    }
-    return {
-      date,
-      foundWords: [],
-      solutionsRevealedAt: null,
-      amendmentsDismissed: true,
-      amendmentsDismissedAt: null,
-    };
+    return getEmptySaveState(date);
   });
+
+  // localStorage only exists in the browser, so guest progress is restored
+  // after hydration to keep server and client markup identical.
+  useEffect(() => {
+    if (isServerSaveState) {
+      return;
+    }
+    setGameState(getLocalStorageSaveState(date) ?? getEmptySaveState(date));
+  }, [date, isServerSaveState]);
 
   const setFoundWords = async (foundWords: string[]) => {
     setGameState({ ...gameState, foundWords });
     if (isLoggedIn) {
       await userUpdateSavedGame(date, foundWords);
     } else {
-      setLocalStorageSaveState({ ...gameState, foundWords });
+      setLocalStorageSaveState({ ...gameState, date, foundWords });
     }
   };
 
@@ -97,6 +122,7 @@ export const useSaveState = ({
     } else {
       setLocalStorageSaveState({
         ...gameState,
+        date,
         solutionsRevealedAt: new Date(),
       });
     }
@@ -113,6 +139,7 @@ export const useSaveState = ({
     } else {
       setLocalStorageSaveState({
         ...gameState,
+        date,
         amendmentsDismissed: true,
         amendmentsDismissedAt: new Date(),
       });

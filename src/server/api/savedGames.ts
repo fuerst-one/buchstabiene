@@ -1,28 +1,30 @@
 "use server";
 import { serverSessionGuard } from "@/zustand/useServerAuth";
-import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "../db/db";
-import { savedGames } from "../db/schema";
+import { SavedGameInsert, savedGames } from "../db/schema";
 
-export const userRevealSolutions = async (date: string) => {
+type SavedGameFlags = Pick<
+  SavedGameInsert,
+  "solutionsRevealedAt" | "amendmentsDismissedAt"
+>;
+
+const upsertSavedGameFlags = async (date: string, flags: SavedGameFlags) => {
   const userId = (await serverSessionGuard()).user.id;
-  const updated = await db
-    .update(savedGames)
-    .set({ solutionsRevealedAt: new Date() })
-    .where(and(eq(savedGames.date, date), eq(savedGames.userId, userId)))
+  const upserted = await db
+    .insert(savedGames)
+    .values({ userId, date, ...flags })
+    .onConflictDoUpdate({
+      target: [savedGames.date, savedGames.userId],
+      set: flags,
+    })
     .returning();
   revalidatePath(`/spielen/[date]`, "page");
-  return updated.length > 0;
+  return upserted.length > 0;
 };
 
-export const userDismissAmendments = async (date: string) => {
-  const userId = (await serverSessionGuard()).user.id;
-  const updated = await db
-    .update(savedGames)
-    .set({ amendmentsDismissedAt: new Date() })
-    .where(and(eq(savedGames.date, date), eq(savedGames.userId, userId)))
-    .returning();
-  revalidatePath(`/spielen/[date]`, "page");
-  return updated.length > 0;
-};
+export const userRevealSolutions = async (date: string) =>
+  upsertSavedGameFlags(date, { solutionsRevealedAt: new Date() });
+
+export const userDismissAmendments = async (date: string) =>
+  upsertSavedGameFlags(date, { amendmentsDismissedAt: new Date() });

@@ -24,7 +24,9 @@ export const GameNavigation = ({
   );
 
   const dayAfter = gameDateString(gameDateDate(dateString).add(1, "day"));
-  const isDayAfterValid = !gameDateDate(dayAfter).isAfter(dayjsTz());
+  const isDayAfterValid = !gameDateDate(dayAfter)
+    .startOf("day")
+    .isAfter(dayjsTz());
 
   const arrowLinkTarget = `${activeLink === "game" ? "" : `/${activeLink}`}`;
 

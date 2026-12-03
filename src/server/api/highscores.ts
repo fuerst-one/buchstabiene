@@ -9,12 +9,14 @@ export const publicGetHighscoresByDate = async (date: string) => {
       user: true,
     },
   });
-  const highscores = savedGames.map((savedGame) => ({
-    username: savedGame.user.name,
-    foundWordsCount: savedGame.foundWords.length,
-    isRevealed: savedGame.solutionsRevealedAt,
-    score: getTotalScore(savedGame.foundWords),
-  }));
+  const highscores = savedGames
+    .filter((savedGame) => savedGame.foundWords.length > 0)
+    .map((savedGame) => ({
+      username: savedGame.user.name,
+      foundWordsCount: savedGame.foundWords.length,
+      isRevealed: savedGame.solutionsRevealedAt,
+      score: getTotalScore(savedGame.foundWords),
+    }));
 
   return highscores;
 };
