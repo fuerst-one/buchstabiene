@@ -33,7 +33,6 @@ export function assert(condition: unknown, msg?: string): asserts condition {
  * because of a specific issue.
  */
 export function assertAndWarn(condition: unknown, msg?: string): void {
-  // eslint-disable-next-line no-console
   console.error("Failed assertion", msg ?? "");
 }
 
