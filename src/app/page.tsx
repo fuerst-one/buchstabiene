@@ -34,6 +34,7 @@ export default async function Home() {
         <div className="mt-4 flex flex-col items-center justify-center gap-2">
           <h2 className="text-lg font-bold">Letzte Spiele</h2>
           <Calendar
+            mode="multiple"
             selected={playedGames.map(calendarDate)}
             disabled={{
               before: calendarDate(GLOBAL_CONFIG.firstGameDate),
