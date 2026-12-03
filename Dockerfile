@@ -30,10 +30,13 @@ ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 # Behind Coolify's reverse proxy Auth.js must trust the forwarded host header
 ENV AUTH_TRUST_HOST=true
+# Applied by src/instrumentation.ts before the server accepts requests
+ENV RUN_DB_MIGRATIONS=true
 
 RUN groupadd --system --gid 1001 nodejs && useradd --system --uid 1001 --gid nodejs nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/drizzle ./drizzle
 
 USER nextjs
 EXPOSE 3000

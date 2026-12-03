@@ -42,17 +42,25 @@ AUTH_SECRET=replace_with_a_random_secret
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm db:push
+pnpm db:migrate
 pnpm dev
 ```
 
-Open [localhost:4773](http://localhost:4773). `db:push` applies the Drizzle schema to the configured database; inspect its proposed changes and use a development database.
+Open [localhost:4773](http://localhost:4773). `db:migrate` applies the SQL migrations in `drizzle/` to the configured database.
+
+### Schema changes
+
+1. Edit `src/server/db/schema.ts`.
+2. Run `pnpm db:generate --name <change>` and review the new SQL file in `drizzle/`.
+3. Commit the SQL file together with its `drizzle/meta` snapshot. Never edit a migration that has already been deployed: its hash is recorded in the `migrations` table.
+
+The production container applies pending migrations on start (`RUN_DB_MIGRATIONS=true` in the `Dockerfile`, run from `src/instrumentation.ts`). If a migration fails, the server does not start and the previous deployment keeps serving.
 
 ### Puzzle data is a separate prerequisite
 
 An empty schema is not a playable installation: the `games` table needs dated puzzles and their word sets. The repository includes dictionary files under `scripts/data` and generation/insertion helpers under `scripts/utils`, but does not currently provide a complete working seed command.
 
-The `db:seed` and `db:migrate` package scripts point to `scripts/seed.ts` and `scripts/migrate.ts`, which are absent from this checkout. They should not be treated as working setup steps. `drizzle/migrate.ts` is a separate historical entrypoint, not a validated replacement for those scripts. For a fresh local database, use the schema push above and prepare puzzle data separately.
+There is no seed command. For a fresh local database, apply the migrations above and prepare puzzle data separately.
 
 `scripts/updateGamesFromDbAmendments.ts` defaults to a dry run. Applying that workflow can replace future games and alter affected saved-game data; review it and back up the target database before enabling writes.
 
