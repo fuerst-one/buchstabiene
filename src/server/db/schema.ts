@@ -112,7 +112,7 @@ export const wordVotes = pgTable(
   {
     userId: text("user_id")
       .notNull()
-      .references(() => users.id),
+      .references(() => users.id, { onDelete: "cascade" }),
     word: varchar("word", { length: 64 }).notNull(),
     vote: integer("vote").notNull().default(0),
   },
