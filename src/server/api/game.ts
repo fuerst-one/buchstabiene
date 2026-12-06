@@ -3,10 +3,9 @@ import { savedGames } from "../db/schema";
 import { db } from "../db/db";
 import {
   getServerSessionUser,
-  serverAdminGuard,
   serverSessionGuard,
 } from "@/zustand/useServerAuth";
-import { getWinningScore, isPangram } from "@/components/Game/utils";
+import { getWinningScore } from "@/components/Game/utils";
 import { revalidatePath } from "next/cache";
 import { arrayUnique } from "@/lib/arrayUnique";
 import { and, eq } from "drizzle-orm";
@@ -100,16 +99,4 @@ export const userUpdateSavedGame = async (
 
   revalidatePath(`/spielen/[date]`, "page");
   return isUpdated;
-};
-
-export const adminGetCurrentDictionary = async () => {
-  await serverAdminGuard();
-
-  const allGames = await db.query.games.findMany();
-  const allWords = allGames.flatMap((game) => game.possibleWords);
-  const uniqueWords = arrayUnique(allWords).toSorted();
-  const pangrams = uniqueWords.filter((word) => isPangram(word));
-  const otherWords = uniqueWords.filter((word) => !isPangram(word));
-
-  return { pangrams, otherWords };
 };

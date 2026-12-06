@@ -21,6 +21,7 @@ export const userGetWordVotes = async () => {
 
 export const userAddWordVotes = async (words: string[], vote = -1) => {
   const userId = (await serverSessionGuard()).user.id;
+  if (!words.length) return false;
   const inserted = await db
     .insert(wordVotes)
     .values(words.map((word) => ({ userId, word, vote })))
@@ -30,6 +31,7 @@ export const userAddWordVotes = async (words: string[], vote = -1) => {
     })
     .returning();
   revalidatePath(`/spielen/[date]`, "page");
+  revalidatePath("/admin", "layout");
   return inserted.length > 0;
 };
 
@@ -40,6 +42,7 @@ export const userDeleteWordVote = async (word: string) => {
     .where(and(eq(wordVotes.userId, userId), eq(wordVotes.word, word)))
     .returning();
   revalidatePath(`/spielen/[date]`, "page");
+  revalidatePath("/admin", "layout");
   return deleted.length > 0;
 };
 

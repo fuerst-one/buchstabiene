@@ -52,18 +52,35 @@ export const WordVoteDialog = ({
   onSubmit: (words: string[]) => Promise<void>;
 }) => {
   const [input, setInput] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const words = input
+    .split(",")
+    .map((w) => w.trim().toLowerCase())
+    .filter(Boolean);
 
   const handleSubmit = async () => {
-    const words = input
-      .split(",")
-      .map((w) => w.trim().toLowerCase())
-      .filter((w) => w.length > 0);
-    await onSubmit(words);
-    onOpenChange(false);
+    if (!words.length || pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await onSubmit(words);
+      setInput("");
+      onOpenChange(false);
+    } catch {
+      setError("Speichern fehlgeschlagen. Bitte erneut versuchen.");
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        if (!pending) onOpenChange(value);
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className={buttonClassName}>
           {label}
@@ -78,15 +95,28 @@ export const WordVoteDialog = ({
         </p>
         <Input
           type="text"
+          aria-label="Wörter"
+          disabled={pending}
           placeholder="Wörter"
           value={input}
           onChange={(e) => setInput(e.target.value)}
         />
+        {error && (
+          <p role="alert" className="text-sm text-red-400">
+            {error}
+          </p>
+        )}
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="outline"
+            disabled={pending}
+            onClick={() => onOpenChange(false)}
+          >
             Abbrechen
           </Button>
-          <Button onClick={handleSubmit}>{submitLabel}</Button>
+          <Button disabled={pending || !words.length} onClick={handleSubmit}>
+            {pending ? "Speichert…" : submitLabel}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

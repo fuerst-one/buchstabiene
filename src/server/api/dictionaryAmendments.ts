@@ -23,6 +23,10 @@ export const adminCreateDictionaryAmendment = async (
 ) => {
   await serverAdminGuard();
 
+  if (!wordsToAdd.length && !wordsToRemove.length) {
+    throw new Error("Select at least one word.");
+  }
+
   // Create the dictionary amendment with the deleted words.
   const dictionaryAmendments_ = await db
     .insert(dictionaryAmendments)
@@ -39,7 +43,7 @@ export const adminCreateDictionaryAmendment = async (
     .delete(wordVotes)
     .where(inArray(wordVotes.word, [...wordsToRemove, ...wordsToAdd]));
 
-  revalidatePath("/admin", "page");
+  revalidatePath("/admin", "layout");
 
   return dictionaryAmendment;
 };

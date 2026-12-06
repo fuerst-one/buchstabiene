@@ -2,36 +2,10 @@
 import { WordVoteDialog } from "@/components/Game/WordSuggestions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { WordVote } from "@/server/api/wordVotes";
-import { SetStateAction, Dispatch, useState } from "react";
-
-type WordVoteWithCount = {
-  word: string;
-  count: number;
-  users: string[];
-};
-
-export const getWordVotesWithCount = (
-  wordVotes: WordVote[],
-): WordVoteWithCount[] => {
-  return wordVotes
-    .reduce((acc, vote) => {
-      const existing = acc.find(({ word }) => word === vote.word);
-      if (existing) {
-        existing.count += 1;
-        existing.users.push(vote.user.name);
-      } else {
-        acc.push({
-          word: vote.word,
-          count: 1,
-          users: [vote.user.name],
-        });
-      }
-      return acc;
-    }, [] as WordVoteWithCount[])
-    .sort((a, b) => b.count - a.count);
-};
+import type { WordVoteWithCount } from "@/server/admin/wordVotes";
+import { type SetStateAction, type Dispatch, useState } from "react";
 
 export const AmendmentList = ({
   label,
@@ -47,72 +21,129 @@ export const AmendmentList = ({
   onAddWordVotes: (words: string[]) => Promise<boolean | void>;
 }) => {
   const [showSuggestionDialog, setShowSuggestionDialog] = useState(false);
-
-  const toggleSelectedWord = (word: string) => {
-    onChangeSelectedWords((prev) =>
-      prev.includes(word) ? prev.filter((w) => w !== word) : [...prev, word],
-    );
-  };
-
-  const addWordVotes = async (words: string[]) => {
-    await onAddWordVotes(words);
-    setShowSuggestionDialog(false);
-  };
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const filtered = wordVotes.filter(({ word }) =>
+    word.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const pages = Math.max(1, Math.ceil(filtered.length / 50));
+  const currentPage = Math.min(page, pages);
+  const visible = filtered.slice((currentPage - 1) * 50, currentPage * 50);
+  const selected = new Set(selectedWords);
 
   return (
-    <>
-      <h2 className="mb-2 text-lg font-bold">
-        {label} ({wordVotes.length})
-      </h2>
-      {wordVotes.length ? (
-        <div className="flex flex-col gap-0.5">
-          <div className="max-h-[500px] overflow-y-auto rounded-sm bg-white/10 px-2">
-            {wordVotes.map(({ word, count, users }) => (
-              <Label
-                htmlFor={`word-${word}`}
-                key={word}
-                className="text-md flex cursor-pointer items-center justify-start gap-2"
-              >
-                <Checkbox
-                  id={`word-${word}`}
-                  checked={selectedWords.includes(word)}
-                  onClick={() => toggleSelectedWord(word)}
-                />
-                <span className="w-6">{count}</span>
-                <span className="w-32">&quot;{word}&quot;</span>
-                <span className="w-full truncate">{users.join(", ")}</span>
-              </Label>
-            ))}
-          </div>
-          <div className="my-1 flex gap-2">
-            <WordVoteDialog
-              label={`Add ${label}`}
-              submitLabel={`Create ${label}`}
-              open={showSuggestionDialog}
-              onOpenChange={setShowSuggestionDialog}
-              onSubmit={addWordVotes}
-            />
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => onChangeSelectedWords([])}
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-lg font-semibold">
+          {label} ({wordVotes.length})
+        </h3>
+        <WordVoteDialog
+          label={`Add ${label}`}
+          submitLabel={`Create ${label}`}
+          open={showSuggestionDialog}
+          onOpenChange={setShowSuggestionDialog}
+          onSubmit={async (words) => {
+            await onAddWordVotes(words);
+            setShowSuggestionDialog(false);
+          }}
+        />
+      </div>
+      <Input
+        aria-label={`Search ${label.toLowerCase()}`}
+        placeholder="Search words…"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setPage(1);
+        }}
+      />
+      <div className="divide-y divide-white/10 rounded-md border border-white/10 px-3">
+        {visible.length ? (
+          visible.map(({ word, count, users }) => (
+            <Label
+              htmlFor={`${label}-${word}`}
+              key={word}
+              className="flex cursor-pointer items-start gap-3 py-3"
             >
-              Deselect All
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                onChangeSelectedWords(wordVotes.map(({ word }) => word))
-              }
-            >
-              Select All
-            </Button>
-          </div>
+              <Checkbox
+                id={`${label}-${word}`}
+                className="mt-1"
+                checked={selected.has(word)}
+                onCheckedChange={() =>
+                  onChangeSelectedWords((prev) =>
+                    prev.includes(word)
+                      ? prev.filter((w) => w !== word)
+                      : [...prev, word],
+                  )
+                }
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block break-all font-medium">{word}</span>
+                <span
+                  className="block truncate text-xs text-muted-foreground"
+                  title={users.join(", ")}
+                >
+                  {users.join(", ")}
+                </span>
+              </span>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {count} {count === 1 ? "vote" : "votes"}
+              </span>
+            </Label>
+          ))
+        ) : (
+          <p className="py-6 text-sm text-muted-foreground">
+            No {label.toLowerCase()} found.
+          </p>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!visible.length}
+          onClick={() =>
+            onChangeSelectedWords((prev) => [
+              ...new Set([...prev, ...visible.map(({ word }) => word)]),
+            ])
+          }
+        >
+          Select page
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={!selectedWords.length}
+          onClick={() => onChangeSelectedWords([])}
+        >
+          Clear selection ({selectedWords.length})
+        </Button>
+      </div>
+      {pages > 1 && (
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <Button
+            size="sm"
+            variant="outline"
+            aria-label={`Previous ${label.toLowerCase()}`}
+            disabled={currentPage === 1}
+            onClick={() => setPage(currentPage - 1)}
+          >
+            Previous
+          </Button>
+          <span>
+            {currentPage} / {pages}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            aria-label={`Next ${label.toLowerCase()}`}
+            disabled={currentPage === pages}
+            onClick={() => setPage(currentPage + 1)}
+          >
+            Next
+          </Button>
         </div>
-      ) : (
-        <p>No {label} found</p>
       )}
-    </>
+    </section>
   );
 };
