@@ -47,6 +47,7 @@ it("sets a persistent secure session and restores the user on subsequent app req
       },
       body: new URLSearchParams({
         csrfToken,
+        id: "forged-user-id",
         email: "player@example.com",
         password: "test-password",
         callbackUrl: `${origin}/spielen/heute`,
@@ -73,6 +74,7 @@ it("sets a persistent secure session and restores the user on subsequent app req
     );
     expect(session.status).toBe(200);
     expect((await session.json()).user).toMatchObject({
+      id: "test-player",
       email: "player@example.com",
       name: "Test Player",
     });

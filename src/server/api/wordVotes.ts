@@ -1,8 +1,12 @@
 "use server";
+import {
+  wordSchema,
+  wordListSchema,
+  voteSchema,
+} from "@/server/validation/wordVotes";
 import { db } from "@/server/db/db";
 import {
   getServerSessionUser,
-  serverAdminGuard,
   serverSessionGuard,
 } from "@/zustand/useServerAuth";
 import { wordVotes } from "../db/schema";
@@ -21,13 +25,15 @@ export const userGetWordVotes = async () => {
 
 export const userAddWordVotes = async (words: string[], vote = -1) => {
   const userId = (await serverSessionGuard()).user.id;
-  if (!words.length) return false;
+  const validWords = wordListSchema.parse(words);
+  const validVote = voteSchema.parse(vote);
+  if (!validWords.length) return false;
   const inserted = await db
     .insert(wordVotes)
-    .values(words.map((word) => ({ userId, word, vote })))
+    .values(validWords.map((word) => ({ userId, word, vote: validVote })))
     .onConflictDoUpdate({
       target: [wordVotes.userId, wordVotes.word],
-      set: { vote },
+      set: { vote: validVote },
     })
     .returning();
   revalidatePath(`/spielen/[date]`, "page");
@@ -37,19 +43,12 @@ export const userAddWordVotes = async (words: string[], vote = -1) => {
 
 export const userDeleteWordVote = async (word: string) => {
   const userId = (await serverSessionGuard()).user.id;
+  const validWord = wordSchema.parse(word);
   const deleted = await db
     .delete(wordVotes)
-    .where(and(eq(wordVotes.userId, userId), eq(wordVotes.word, word)))
+    .where(and(eq(wordVotes.userId, userId), eq(wordVotes.word, validWord)))
     .returning();
   revalidatePath(`/spielen/[date]`, "page");
   revalidatePath("/admin", "layout");
   return deleted.length > 0;
 };
-
-export const adminGetWordVotes = async () => {
-  await serverAdminGuard();
-  return await db.query.wordVotes.findMany({
-    with: { user: { columns: { name: true } } },
-  });
-};
-export type WordVote = Awaited<ReturnType<typeof adminGetWordVotes>>[number];

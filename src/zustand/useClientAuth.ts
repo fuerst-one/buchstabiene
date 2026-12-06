@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { AuthSession } from "./useServerAuth";
+import type { AuthSession } from "./useServerAuth";
 import { NoSessionError } from "@/lib/errors";
 
 export type ClientAuthStore = {

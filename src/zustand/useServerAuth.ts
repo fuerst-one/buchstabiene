@@ -1,10 +1,11 @@
+import "server-only";
 import { cache } from "react";
-import { User } from "@/server/db/schema";
+import type { User } from "@/server/db/schema";
 import { getSessionData } from "@/server/api/session";
 import { NoSessionError, UnauthorizedError } from "@/lib/errors";
 
 export type AuthSession = {
-  user: User;
+  user: Pick<User, "id" | "name" | "email" | "image" | "isAdmin">;
 };
 
 // Cached per request only, so role changes and deleted accounts apply on the
@@ -13,7 +14,7 @@ const getServerSession = cache(getSessionData);
 
 export const serverAdminGuard = async () => {
   const session = await getServerSession();
-  if (!session?.user.isAdmin) {
+  if (session?.user.isAdmin !== true) {
     throw new UnauthorizedError();
   }
   return session;

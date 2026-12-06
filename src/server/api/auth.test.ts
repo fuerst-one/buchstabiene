@@ -96,4 +96,15 @@ describe("signup action", () => {
     expect(insertedValues[0].password).not.toBe("test-password");
     expect(redirect).toHaveBeenCalledWith("/login");
   });
+
+  it("ignores forged administrator fields during signup", async () => {
+    findFirst.mockResolvedValue(undefined);
+    insertedValues.length = 0;
+    const form = signupForm();
+    form.set("isAdmin", "true");
+    form.set("is_admin", "true");
+    await signUp(undefined, form);
+    expect(insertedValues[0]).not.toHaveProperty("isAdmin");
+    expect(insertedValues[0]).not.toHaveProperty("is_admin");
+  });
 });

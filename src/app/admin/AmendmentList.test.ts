@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { getWordVotesWithCount } from "@/server/admin/wordVotes";
-import type { WordVote } from "@/server/api/wordVotes";
+import type { WordVote } from "@/server/admin/wordVotesData";
 it("groups votes by word, preserves voters, and ranks by vote count", () => {
   const votes = [
     { word: "maus", user: { name: "Sam" } },

@@ -1,4 +1,4 @@
-import type { WordVote } from "@/server/api/wordVotes";
+import type { WordVote } from "@/server/admin/wordVotesData";
 
 export type WordVoteWithCount = {
   word: string;

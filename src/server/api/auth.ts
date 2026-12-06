@@ -38,7 +38,7 @@ export const signUp = async (
     await db.insert(users).values({
       email,
       name: username,
-      password: await hashPassword(password),
+      password: await bcrypt.hash(password, 10),
     });
   } catch (error) {
     if ((error as { code?: string }).code === POSTGRES_UNIQUE_VIOLATION) {
@@ -52,8 +52,4 @@ export const signUp = async (
 
 export const logOut = async () => {
   return await signOut({ redirect: true, redirectTo: "/login" });
-};
-
-export const hashPassword = async (password: string) => {
-  return bcrypt.hash(password, 10);
 };

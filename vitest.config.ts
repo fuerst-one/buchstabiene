@@ -8,6 +8,7 @@ export default defineConfig({
   esbuild: { jsx: "automatic" },
   test: {
     environment: "jsdom",
+    setupFiles: ["./vitest.setup.ts"],
     // Agent worktrees live inside the project and contain full repo copies.
     exclude: [...configDefaults.exclude, ".claude/**"],
     server: { deps: { inline: ["next-auth"] } },

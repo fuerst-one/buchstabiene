@@ -1,4 +1,5 @@
 "use server";
+import { amendmentSchema } from "@/server/validation/wordVotes";
 import { serverAdminGuard } from "@/zustand/useServerAuth";
 import { db } from "@/server/db/db";
 import { inArray } from "drizzle-orm";
@@ -23,17 +24,19 @@ export const adminCreateDictionaryAmendment = async (
 ) => {
   await serverAdminGuard();
 
-  if (!wordsToAdd.length && !wordsToRemove.length) {
-    throw new Error("Select at least one word.");
-  }
+  const amendment = amendmentSchema.parse({
+    wordsToAdd,
+    wordsToRemove,
+    reason,
+  });
 
   // Create the dictionary amendment with the deleted words.
   const dictionaryAmendments_ = await db
     .insert(dictionaryAmendments)
     .values({
-      wordsToAdd,
-      wordsToRemove,
-      reason,
+      wordsToAdd: amendment.wordsToAdd,
+      wordsToRemove: amendment.wordsToRemove,
+      reason: amendment.reason,
     })
     .returning();
   const dictionaryAmendment = dictionaryAmendments_[0];
@@ -41,7 +44,12 @@ export const adminCreateDictionaryAmendment = async (
   // Delete the word votes for the deleted words.
   await db
     .delete(wordVotes)
-    .where(inArray(wordVotes.word, [...wordsToRemove, ...wordsToAdd]));
+    .where(
+      inArray(wordVotes.word, [
+        ...amendment.wordsToRemove,
+        ...amendment.wordsToAdd,
+      ]),
+    );
 
   revalidatePath("/admin", "layout");
 

@@ -4,10 +4,8 @@ const { votes, dictionary } = vi.hoisted(() => ({
   votes: vi.fn(),
   dictionary: vi.fn(),
 }));
-vi.mock("@/server/api/wordVotes", () => ({
-  adminGetWordVotes: votes,
-  userAddWordVotes: vi.fn(),
-}));
+vi.mock("@/server/admin/wordVotesData", () => ({ adminGetWordVotes: votes }));
+vi.mock("@/server/api/wordVotes", () => ({ userAddWordVotes: vi.fn() }));
 vi.mock("@/server/api/adminDictionary", () => ({
   adminGetDictionaryPage: dictionary,
 }));

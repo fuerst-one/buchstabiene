@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 import { db } from "@/server/db/db";
 import { wordVotes } from "@/server/db/schema";
 import { lt } from "drizzle-orm";

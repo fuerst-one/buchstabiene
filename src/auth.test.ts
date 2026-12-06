@@ -66,3 +66,26 @@ describe("credential verification", () => {
     await expect(authorize()).resolves.toEqual(user);
   });
 });
+
+it("binds session identity to the signed JWT subject", async () => {
+  const session = {
+    user: { id: "forged-id", email: "player@example.com", name: "Player" },
+    expires: "2099-01-01",
+  };
+  const result = await config.callbacks!.session!({
+    session,
+    token: { sub: "verified-user-id" },
+  } as never);
+  expect(result.user?.id).toBe("verified-user-id");
+});
+it("does not trust an existing session id when the signed subject is missing", async () => {
+  const session = {
+    user: { id: "forged-id", email: "player@example.com" },
+    expires: "2099-01-01",
+  };
+  const result = await config.callbacks!.session!({
+    session,
+    token: {},
+  } as never);
+  expect(result.user?.id).toBe("");
+});

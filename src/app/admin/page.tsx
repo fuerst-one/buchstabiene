@@ -1,4 +1,4 @@
-import { adminGetWordVotes } from "@/server/api/wordVotes";
+import { adminGetWordVotes } from "@/server/admin/wordVotesData";
 import { getWordVotesWithCount } from "@/server/admin/wordVotes";
 import { WordVotes } from "./WordVotes";
 

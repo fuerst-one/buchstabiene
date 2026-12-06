@@ -1,3 +1,4 @@
+import "server-only";
 import NextAuth from "next-auth";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { db } from "@/server/db/db";
@@ -14,6 +15,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     accountsTable: accounts,
   }),
   session: { strategy: "jwt" },
+  callbacks: {
+    session({ session, token }) {
+      if (session.user) {
+        session.user.id = typeof token.sub === "string" ? token.sub : "";
+      }
+      return session;
+    },
+  },
   providers: [
     Credentials({
       credentials: {
